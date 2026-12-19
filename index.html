@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#101a38">
+<title>WORLD FLAG PUZZLE</title>
+<style>
+:root{--bg1:#101a38;--bg2:#253d70;--panel:#ffffff12;--line:#ffffff25;--text:#fff;--muted:#b9c9ed;--accent:#3278ff;--green:#159b61;--red:#d83b51}
+*{box-sizing:border-box}
+body{margin:0;padding:14px;font-family:system-ui,Arial,sans-serif;color:var(--text);min-height:100vh;background:radial-gradient(circle at top,#304b83 0,var(--bg1) 60%,#090f22 100%);-webkit-tap-highlight-color:transparent}
+body.dark{--bg1:#070b16;--bg2:#111a30;background:linear-gradient(135deg,#070b16,#111a30)}
+.app{max-width:520px;margin:auto}
+header{text-align:center;padding:10px 0 12px}
+.brand-header{width:100%}
+.brand-banner{display:block;width:100%;height:auto;aspect-ratio:4.64/1;object-fit:cover;border-radius:16px;border:2px solid #f6c94b;box-shadow:0 8px 24px #0007;margin:0 auto 12px}
+.logo{font-size:52px;filter:drop-shadow(0 5px 12px #0005)}
+h1{font-size:clamp(22px,6vw,28px);letter-spacing:1px;margin:5px 0}
+.subtitle,.muted{color:var(--muted)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:18px;margin:14px 0;box-shadow:0 12px 32px #0003;backdrop-filter:blur(12px)}
+button{border:0;border-radius:13px;padding:13px 14px;font-size:15px;font-weight:750;color:white;background:linear-gradient(120deg,#3278ff,#7854ee);cursor:pointer;touch-action:manipulation;box-shadow:0 5px 14px #0002}
+button:active{transform:scale(.98)}
+button:disabled{opacity:.4;cursor:not-allowed}
+.mainbtn{width:100%;margin:6px 0}
+.secondary{background:#ffffff1c;border:1px solid #ffffff20}
+.hidden{display:none!important}
+.top{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.stat{background:#ffffff18;padding:9px 12px;border-radius:11px;font-size:13px;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.grid button{padding:12px 2px;font-size:13px}
+.grid button.locked{background:#ffffff12;color:#9aa8c5}
+.progress{height:9px;background:#ffffff25;border-radius:10px;overflow:hidden;margin:13px 0}
+.bar{height:100%;background:linear-gradient(90deg,#38e69a,#9df56d);width:0%;transition:width .25s}
+.flag{height:155px;display:flex;justify-content:center;align-items:center;margin:12px 0}
+.flag img{max-width:92%;max-height:140px;object-fit:contain;border-radius:5px;box-shadow:0 8px 22px #0005}
+.options{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.option{background:#ffffff18;border:2px solid #ffffff25;min-height:60px;line-height:1.25}
+.correct{background:#159b61!important;border-color:#7af0bd!important}
+.wrong{background:#d83b51!important;border-color:#ff9aa7!important}
+#feedback,#pFeedback{text-align:center;min-height:26px;font-weight:700}
+#puzzleBoard{display:grid;gap:3px;width:min(100%,390px);aspect-ratio:1.5;margin:15px auto;background:#111827;padding:4px;border-radius:12px;touch-action:none;overflow:hidden}
+.tile{min-width:0;min-height:0;border:1px solid #ffffff65;border-radius:3px;background-repeat:no-repeat;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.tile.selected{outline:4px solid #ffd54a;outline-offset:-4px;z-index:2}
+.tile.dragging{opacity:.4}
+#puzzleBoard.solved{outline:3px solid #38e69a}
+.small{text-align:center;color:#c7d3eb;font-size:13px;line-height:1.5}
+footer{text-align:center;color:#9cafd2;font-size:12px;padding:15px}
+.badge{display:inline-block;padding:5px 9px;border-radius:20px;background:#ffffff18;font-size:12px}
+.notice{font-size:12px;line-height:1.5;color:#b9c9ed;text-align:center;margin:12px 0 0}
+@media(max-width:360px){body{padding:8px}.panel{padding:13px}.options{gap:7px}.option{font-size:13px;padding:10px 5px}.grid{gap:5px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="brand-header">
+ <img class="brand-banner" src="assets/md-arman-game-banner.jpg" alt="Md Arman — Anime, Gaming and Entertainment">
+ <h1>WORLD FLAG PUZZLE</h1>
+ <div class="subtitle">Explore the World • Play & Learn</div>
+</header>
+
+<section id="home" class="panel">
+ <h2 style="text-align:center">🌎 Welcome Player!</h2>
+ <div class="top">
+  <div class="stat">⭐ <span id="homeStars">0</span></div>
+  <div class="stat">🏆 <span id="homeScore">0</span></div>
+  <div class="stat">🔓 <span id="homeLevel">1</span></div>
+ </div>
+ <h3>🎮 Select Game Mode</h3>
+ <button class="mainbtn" onclick="startQuiz()">🌍 FLAG QUIZ</button>
+ <button class="mainbtn" onclick="openPuzzle()">🧩 FLAG JIGSAW PUZZLE</button>
+ <button class="mainbtn secondary" onclick="showLevels()">🎯 LEVEL SELECTION</button>
+ <button class="mainbtn secondary" onclick="daily()">📅 DAILY CHALLENGE</button>
+ <button class="mainbtn secondary" onclick="leaderboard()">🏆 LEADERBOARD</button>
+ <button class="mainbtn secondary" onclick="toggleDark()">🌙 DARK MODE</button>
+ <button class="mainbtn secondary" onclick="howTo()">❓ HOW TO PLAY</button>
+ <p class="notice">তোমার স্কোর ও লেভেল এই ডিভাইসেই সেভ হবে।</p>
+</section>
+
+<section id="levels" class="panel hidden">
+ <h2>🎯 Select Level</h2>
+ <p class="small">আনলক হওয়া লেভেল বেছে নাও।</p>
+ <div id="levelGrid" class="grid"></div>
+ <button class="mainbtn secondary" onclick="goHome()">🏠 HOME</button>
+</section>
+
+<section id="game" class="panel hidden">
+ <div class="top">
+  <div class="stat">LEVEL <span id="levelNo">1</span></div>
+  <div class="stat">⭐ <span id="score">0</span></div>
+  <div class="stat">❤️ <span id="lives">3</span></div>
+  <div class="stat">⏱ <span id="time">15</span>s</div>
+ </div>
+ <div class="progress"><div class="bar" id="timerBar"></div></div>
+ <p style="text-align:center">এই পতাকাটি কোন দেশের?</p>
+ <div class="flag" id="flag"></div>
+ <div class="options" id="options"></div>
+ <p id="feedback"></p>
+ <button class="mainbtn secondary" onclick="goHome()">🏠 HOME</button>
+</section>
+
+<section id="puzzle" class="panel hidden">
+ <div class="top">
+  <div class="stat">🧩 LEVEL <span id="pLevel">1</span></div>
+  <div class="stat">⭐ <span id="pScore">0</span></div>
+  <div class="stat">⏱ <span id="pTime">0</span>s</div>
+ </div>
+ <div class="progress"><div class="bar" id="pBar"></div></div>
+ <h3 style="text-align:center">🧩 পতাকার টুকরোগুলো মিলাও!</h3>
+ <p class="small" id="pCountry">Country Flag</p>
+ <div id="puzzleBoard"></div>
+ <p class="small">একটি টুকরো টেনে অন্যটির ওপর ছেড়ে দাও। অথবা দুটি টুকরোতে ট্যাপ করে অদলবদল করো।</p>
+ <p id="pFeedback"></p>
+ <button class="mainbtn secondary" onclick="goHome()">🏠 HOME</button>
+</section>
+
+<section id="result" class="panel hidden">
+ <h2 style="text-align:center">🎉 LEVEL COMPLETED!</h2>
+ <div style="text-align:center;font-size:55px">🏆</div>
+ <h3 id="resultText" style="text-align:center"></h3>
+ <p id="resultStars" style="text-align:center;font-size:25px"></p>
+ <button class="mainbtn" id="nextButton" onclick="nextLevel()">NEXT LEVEL ➜</button>
+ <button class="mainbtn secondary" onclick="goHome()">HOME</button>
+</section>
+
+<section id="other" class="panel hidden">
+ <h2 id="otherTitle"></h2>
+ <p id="otherText"></p>
+ <button class="mainbtn secondary" onclick="goHome()">🏠 HOME</button>
+</section>
+<footer>WORLD FLAG PUZZLE © 2026</footer>
+</div>
+
+<script>
+"use strict";
+const countries=[
+["Bangladesh","bd"],["India","in"],["Pakistan","pk"],["Japan","jp"],["China","cn"],["South Korea","kr"],
+["Nepal","np"],["Bhutan","bt"],["Sri Lanka","lk"],["Thailand","th"],["Vietnam","vn"],["Malaysia","my"],
+["Indonesia","id"],["Philippines","ph"],["Singapore","sg"],["Saudi Arabia","sa"],["UAE","ae"],["Qatar","qa"],
+["Turkey","tr"],["Iran","ir"],["Iraq","iq"],["United States","us"],["Canada","ca"],["Mexico","mx"],
+["Brazil","br"],["Argentina","ar"],["Chile","cl"],["United Kingdom","gb"],["France","fr"],["Germany","de"],
+["Italy","it"],["Spain","es"],["Portugal","pt"],["Netherlands","nl"],["Switzerland","ch"],["Sweden","se"],
+["Norway","no"],["Finland","fi"],["Russia","ru"],["Australia","au"],["New Zealand","nz"],["Egypt","eg"],
+["South Africa","za"],["Nigeria","ng"],["Kenya","ke"],["Morocco","ma"],["Ghana","gh"],["Ethiopia","et"],
+["Algeria","dz"],["Tunisia","tn"],["Senegal","sn"],["Jamaica","jm"],["Cuba","cu"],["Iceland","is"],
+["Ireland","ie"],["Romania","ro"],["Ukraine","ua"],["Mongolia","mn"],["Cambodia","kh"],["Myanmar","mm"],
+["Afghanistan","af"],["Oman","om"],["Kuwait","kw"],["Jordan","jo"],["Lebanon","lb"],["Syria","sy"]
+];
+const $=id=>document.getElementById(id);
+const STORE="world_flag_puzzle_pro_v2";
+function loadState(){
+ try{return JSON.parse(localStorage.getItem(STORE))||{};}catch(e){return {};}
+}
+const saved=loadState();
+let unlocked=Math.max(1,Math.min(100,Number(saved.unlocked)||1));
+let totalScore=Math.max(0,Number(saved.totalScore)||0);
+let stars=Math.max(0,Number(saved.stars)||0);
+let level=1,question=0,levelScore=0,lives=3;
+let timer=null,remaining=15,answered=false,current=null,choices=[],dailyMode=false,mode="quiz";
+let puzzleTiles=[],selectedTile=null,puzzleTimer=null,puzzleSeconds=0,puzzleMoves=0,puzzleSize=2;
+let dragIndex=null,pointerStart=null,puzzleFinished=false;
+
+function save(){
+ try{localStorage.setItem(STORE,JSON.stringify({unlocked,totalScore,stars}));}catch(e){}
+ updateHome();
+}
+function updateHome(){
+ $("homeStars").textContent=stars;$("homeScore").textContent=totalScore;$("homeLevel").textContent=unlocked;
+}
+function show(id){
+ ["home","levels","game","puzzle","result","other"].forEach(x=>$(x).classList.add("hidden"));
+ $(id).classList.remove("hidden");
+}
+function stopTimer(){if(timer!==null){clearInterval(timer);timer=null;}}
+function stopPuzzleTimer(){if(puzzleTimer!==null){clearInterval(puzzleTimer);puzzleTimer=null;}}
+function goHome(){
+ stopTimer();stopPuzzleTimer();dailyMode=false;selectedTile=null;clearDrag();show("home");updateHome();
+}
+function shuffle(a){
+ const arr=[...a];
+ for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]];}
+ return arr;
+}
+function flagURL(code,size=320){return "https://flagcdn.com/w"+size+"/"+code+".png";}
+function startQuiz(){mode="quiz";dailyMode=false;level=unlocked;beginLevel();}
+function beginLevel(){
+ stopTimer();stopPuzzleTimer();question=0;levelScore=0;lives=3;show("game");nextQuestion();
+}
+function showLevels(){
+ const g=$("levelGrid");g.innerHTML="";
+ for(let i=1;i<=100;i++){
+  const b=document.createElement("button");const open=i<=unlocked;
+  b.textContent=open?i+" 🔓":i+" 🔒";if(!open)b.classList.add("locked");b.disabled=!open;
+  b.onclick=()=>{level=i;dailyMode=false;mode="quiz";beginLevel();};g.appendChild(b);
+ }
+ show("levels");
+}
+function nextQuestion(){
+ stopTimer();
+ if(question>=10||lives<=0){finishQuizLevel();return;}
+ answered=false;question++;
+ const pool=shuffle(countries);
+ current=pool[(level*7+question*13)%pool.length];
+ choices=shuffle([current,...pool.filter(x=>x!==current).slice(0,3)]);
+ $("levelNo").textContent=level;$("score").textContent=levelScore;$("lives").textContent=lives;
+ $("flag").innerHTML="";
+ const img=document.createElement("img");img.src=flagURL(current[1]);img.alt="Country flag";img.onerror=()=>{img.alt="Flag image unavailable — internet connection needed";};
+ $("flag").appendChild(img);$("feedback").textContent="";
+ const area=$("options");area.innerHTML="";
+ choices.forEach(c=>{
+  const b=document.createElement("button");b.className="option";b.textContent=c[0];
+  b.onclick=()=>answer(c,b);area.appendChild(b);
+ });
+ remaining=15;updateTimer();
+ timer=setInterval(()=>{
+  if(answered)return;
+  remaining--;updateTimer();
+  if(remaining<=0){stopTimer();wrongAnswer("⏰ Time is up!");}
+ },1000);
+}
+function updateTimer(){$("time").textContent=remaining;$("timerBar").style.width=(remaining/15*100)+"%";}
+function answer(c,b){
+ if(answered)return;answered=true;stopTimer();
+ if(c===current){
+  b.classList.add("correct");const points=10+remaining;levelScore+=points;totalScore+=points;
+  $("feedback").textContent="✅ Correct! "+current[0];save();
+  document.querySelectorAll(".option").forEach(x=>x.disabled=true);
+  setTimeout(nextQuestion,850);
+ }else{
+  b.classList.add("wrong");wrongAnswer("❌ সঠিক উত্তর: "+current[0]);
+ }
+}
+function wrongAnswer(msg){
+ if(!answered)answered=true;stopTimer();lives=Math.max(0,lives-1);$("lives").textContent=lives;$("feedback").textContent=msg;
+ document.querySelectorAll(".option").forEach(b=>{
+  b.disabled=true;if(b.textContent===current[0])b.classList.add("correct");
+ });
+ setTimeout(nextQuestion,1200);
+}
+function finishQuizLevel(){
+ stopTimer();
+ const completed=question>=10&&lives>0;
+ const earned=completed?(levelScore>=180?3:levelScore>=100?2:1):0;
+ stars+=earned;
+ if(completed&&level>=unlocked&&unlocked<100)unlocked=level+1;
+ save();
+ $("resultText").textContent="তোমার স্কোর: "+levelScore+" | মোট স্কোর: "+totalScore+(completed?"":" | আবার চেষ্টা করো!");
+ $("resultStars").textContent=earned?"⭐".repeat(earned):"এবার আরও ভালো করার চেষ্টা করো!";
+ $("nextButton").textContent=completed?(level<100?"NEXT LEVEL ➜":"BACK TO HOME"):"RETRY LEVEL ↻";
+ show("result");
+}
+
+// Puzzle mode
+function openPuzzle(){mode="puzzle";dailyMode=false;level=unlocked;startPuzzle();}
+function startPuzzle(){
+ stopPuzzleTimer();show("puzzle");selectedTile=null;clearDrag();puzzleFinished=false;
+ puzzleMoves=0;puzzleSeconds=0;puzzleSize=level<=10?2:level<=30?3:level<=60?4:5;
+ const country=countries[(level*7)%countries.length];$("pLevel").textContent=level;
+ $("pScore").textContent="0";$("pCountry").textContent="🌍 "+country[0];$("pFeedback").textContent="টুকরোগুলো সঠিক জায়গায় বসাও!";
+ const count=puzzleSize*puzzleSize;puzzleTiles=shuffle(Array.from({length:count},(_,i)=>i));
+ if(isSolved())puzzleTiles=shuffle(puzzleTiles);
+ renderPuzzle(country);$("pTime").textContent="0";$("pBar").style.width="100%";
+ puzzleTimer=setInterval(()=>{
+  if(puzzleFinished)return;puzzleSeconds++;$("pTime").textContent=puzzleSeconds;
+  $("pBar").style.width=Math.max(0,100-puzzleSeconds/180*100)+"%";
+ },1000);
+}
+function currentPuzzleCountry(){return countries[(level*7)%countries.length];}
+function renderPuzzle(country){
+ const board=$("puzzleBoard");board.innerHTML="";board.classList.remove("solved");
+ board.style.gridTemplateColumns=`repeat(${puzzleSize},1fr)`;board.style.gridTemplateRows=`repeat(${puzzleSize},1fr)`;
+ const image=flagURL(country[1],640);
+ puzzleTiles.forEach((original,index)=>{
+  const tile=document.createElement("div");tile.className="tile";tile.dataset.index=index;
+  tile.style.backgroundImage=`url("${image}")`;
+  tile.style.backgroundSize=`${puzzleSize*100}% ${puzzleSize*100}%`;
+  const row=Math.floor(original/puzzleSize),col=original%puzzleSize;
+  tile.style.backgroundPosition=`${col/(puzzleSize-1)*100}% ${row/(puzzleSize-1)*100}%`;
+  tile.addEventListener("pointerdown",e=>tileDown(e,index));board.appendChild(tile);
+ });
+}
+function tileDown(e,index){
+ if(puzzleFinished)return;e.preventDefault();dragIndex=index;pointerStart={x:e.clientX,y:e.clientY};
+ const tile=$("puzzleBoard").children[index];if(tile)tile.classList.add("dragging");
+}
+document.addEventListener("pointerup",e=>{
+ if(dragIndex===null||puzzleFinished)return;
+ const from=dragIndex,dist=Math.hypot(e.clientX-pointerStart.x,e.clientY-pointerStart.y);
+ const target=document.elementFromPoint(e.clientX,e.clientY);
+ const tile=target&&target.closest(".tile");clearDrag();
+ if(dist>12&&tile){const to=Number(tile.dataset.index);if(to!==from)swapTiles(from,to);}
+ else if(dist<=12)tapTile(from);
+});
+function clearDrag(){
+ document.querySelectorAll(".tile").forEach(t=>t.classList.remove("dragging"));dragIndex=null;pointerStart=null;
+}
+function tapTile(index){
+ const tiles=$("puzzleBoard").children;
+ if(selectedTile===null){selectedTile=index;tiles[index]?.classList.add("selected");$("pFeedback").textContent="এবার অন্য একটি টুকরো নির্বাচন করো।";}
+ else if(selectedTile===index){tiles[index]?.classList.remove("selected");selectedTile=null;}
+ else{swapTiles(selectedTile,index);selectedTile=null;}
+}
+function swapTiles(a,b){
+ if(a===b||puzzleFinished)return;[puzzleTiles[a],puzzleTiles[b]]=[puzzleTiles[b],puzzleTiles[a]];
+ puzzleMoves++;selectedTile=null;const score=Math.max(0,1000-puzzleMoves*10-puzzleSeconds*2);
+ $("pScore").textContent=score;$("pFeedback").textContent="চাল: "+puzzleMoves;
+ renderPuzzle(currentPuzzleCountry());if(isSolved())finishPuzzle();
+}
+function isSolved(){return puzzleTiles.every((v,i)=>v===i);}
+function finishPuzzle(){
+ if(puzzleFinished)return;puzzleFinished=true;stopPuzzleTimer();$("puzzleBoard").classList.add("solved");
+ const points=Math.max(50,500-puzzleSeconds*3-puzzleMoves*5);
+ const earned=puzzleMoves<=5?3:puzzleMoves<=12?2:1;
+ totalScore+=points;stars+=earned;if(level>=unlocked&&unlocked<100)unlocked=level+1;save();
+ $("pFeedback").textContent="🎉 অসাধারণ! পতাকাটি সম্পূর্ণ হয়েছে!";
+ $("resultText").textContent="Puzzle Score: "+points+" | Moves: "+puzzleMoves+" | Time: "+puzzleSeconds+"s";
+ $("resultStars").textContent="⭐".repeat(earned);$("nextButton").textContent=level<100?"NEXT PUZZLE ➜":"BACK TO HOME";
+ setTimeout(()=>{if(puzzleFinished)show("result");},700);
+}
+function nextLevel(){
+ if(mode==="puzzle"){
+  if(level<100){level++;startPuzzle();}else goHome();
+ }else{
+  if($("nextButton").textContent.startsWith("RETRY")){beginLevel();}
+  else if(level<100){level++;beginLevel();}else goHome();
+ }
+}
+function daily(){
+ dailyMode=true;mode="quiz";level=unlocked;beginLevel();
+ $("feedback").textContent="📅 Daily Challenge শুরু হয়েছে!";
+}
+function leaderboard(){
+ show("other");$("otherTitle").textContent="🏆 LEADERBOARD";
+ $("otherText").textContent="তোমার লোকাল স্কোর: "+totalScore+". অনলাইন Leaderboard চালু করতে সার্ভার ও ডাটাবেস প্রয়োজন।";
+}
+function howTo(){
+ show("other");$("otherTitle").textContent="❓ HOW TO PLAY";
+ $("otherText").textContent="১. Flag Quiz-এ পতাকা দেখে সঠিক দেশ বেছে নাও। ২. Jigsaw-এ টুকরো টেনে বা দুটি টুকরোতে ট্যাপ করে অদলবদল করো। ৩. সব টুকরো সঠিক জায়গায় বসালে পাজল সম্পূর্ণ হবে। ৪. স্কোর ও স্টার অর্জন করে লেভেল আনলক করো।";
+}
+function toggleDark(){document.body.classList.toggle("dark");}
+updateHome();
+</script>
+</body>
+</html>

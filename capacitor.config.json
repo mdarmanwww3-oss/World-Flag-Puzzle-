@@ -1,0 +1,6 @@
+{
+  "appId": "com.arman.worldflagpuzzle",
+  "appName": "World Flag Puzzle",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}
